@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Prueba de API</title>
+
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: linear-gradient(135deg, #1e1e2f, #3b1f12);
+      color: white;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .container {
+      width: 90%;
+      max-width: 800px;
+      background: rgba(255, 255, 255, 0.12);
+      padding: 30px;
+      border-radius: 20px;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.4);
+      backdrop-filter: blur(15px);
+    }
+
+    h1 {
+      margin-top: 0;
+      text-align: center;
+    }
+
+    .status {
+      padding: 15px;
+      border-radius: 12px;
+      margin-bottom: 20px;
+      background: rgba(255,255,255,0.15);
+      text-align: center;
+      font-weight: bold;
+    }
+
+    button {
+      width: 100%;
+      padding: 15px;
+      border: none;
+      border-radius: 12px;
+      background: #c47a3c;
+      color: white;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+      margin-bottom: 20px;
+    }
+
+    button:hover {
+      background: #a8612d;
+    }
+
+    pre {
+      background: #111;
+      color: #00ff99;
+      padding: 20px;
+      border-radius: 12px;
+      overflow-x: auto;
+      min-height: 150px;
+      white-space: pre-wrap;
+    }
+
+    .ok {
+      color: #00ff99;
+    }
+
+    .error {
+      color: #ff6b6b;
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="container">
+    <h1>Extracción de información API</h1>
+
+    <div id="estado" class="status">
+      Esperando consulta...
+    </div>
+
+    <button onclick="consultarAPI()">
+      Consultar API
+    </button>
+
+    <pre id="resultado">Aquí aparecerá la respuesta JSON...</pre>
+  </div>
+
+  <script>
+    async function consultarAPI() {
+      const estado = document.getElementById("estado");
+      const resultado = document.getElementById("resultado");
+
+      estado.innerHTML = "Consultando API...";
+      estado.className = "status";
+      resultado.textContent = "Cargando información...";
+
+      try {
+        const response = await fetch("http://192.168.1.203:8000/api/health");
+
+        if (!response.ok) {
+          throw new Error("Error HTTP: " + response.status);
+        }
+
+        const data = await response.json();
+
+        estado.innerHTML = "API conectada correctamente";
+        estado.className = "status ok";
+
+        resultado.textContent = JSON.stringify(data, null, 2);
+
+        console.log("Respuesta de la API:", data);
+
+      } catch (error) {
+        estado.innerHTML = "No se pudo conectar con la API";
+        estado.className = "status error";
+
+        resultado.textContent = error.message;
+
+        console.error("Error al consultar API:", error);
+      }
+    }
+  </script>
+
+</body>
+</html>
